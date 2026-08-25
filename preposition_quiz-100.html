@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Preposition Master Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --purple:#7c3aed;
+    --pink:#ec4899;
+    --blue:#3b82f6;
+    --green:#22c55e;
+    --red:#ef4444;
+    --yellow:#f59e0b;
+    --bg1:#0f0c29;
+    --bg2:#302b63;
+    --bg3:#24243e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:#fff;
+  }
+  .app{
+    width:100%;
+    max-width:640px;
+  }
+  h1{
+    text-align:center;
+    font-size:2rem;
+    margin-bottom:6px;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-weight:800;
+  }
+  .subtitle{
+    text-align:center;
+    color:#c7c7f0;
+    margin-bottom:24px;
+    font-size:0.95rem;
+  }
+  .panel{
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:20px;
+    padding:28px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 8px 32px rgba(0,0,0,0.35);
+  }
+  .row{
+    display:flex;
+    gap:14px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .field{
+    flex:1;
+    min-width:140px;
+  }
+  label{
+    display:block;
+    font-size:0.85rem;
+    color:#d8d8ff;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  select, input[type="number"]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.1);
+    color:#fff;
+    font-size:1rem;
+    outline:none;
+  }
+  select option{ color:#000; }
+  .hint{
+    font-size:0.78rem;
+    color:#a5a5d6;
+    margin-top:10px;
+    line-height:1.4;
+  }
+  .btn{
+    border:none;
+    border-radius:12px;
+    padding:12px 20px;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active{ transform:scale(0.96); }
+  .btn-primary{
+    background:linear-gradient(90deg, var(--pink), var(--purple));
+    color:#fff;
+    width:100%;
+    padding:14px;
+    font-size:1.05rem;
+    box-shadow:0 4px 18px rgba(124,58,237,0.5);
+  }
+  .btn-secondary{
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  .btn:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  #error-msg{
+    color:#ffb4b4;
+    font-size:0.85rem;
+    margin-top:10px;
+    min-height:18px;
+  }
+
+  /* Quiz card */
+  .quiz-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .progress-text{
+    color:#d8d8ff;
+    font-size:0.9rem;
+    font-weight:600;
+  }
+  .qcircle{
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg, var(--pink), var(--purple));
+    font-weight:800;
+    font-size:1.1rem;
+    margin:0 auto 18px auto;
+    box-shadow:0 4px 16px rgba(236,72,153,0.5);
+    border:3px solid rgba(255,255,255,0.3);
+  }
+  .card-top{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .qtext{
+    font-size:1.15rem;
+    font-weight:700;
+    text-align:center;
+    margin-bottom:22px;
+    line-height:1.5;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:13px 16px;
+    border-radius:12px;
+    border:2px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.08);
+    cursor:pointer;
+    font-weight:700;
+    font-size:1rem;
+    transition:all 0.2s ease;
+  }
+  .opt:hover:not(.locked){
+    background:rgba(255,255,255,0.18);
+    border-color:var(--blue);
+    transform:translateX(3px);
+  }
+  .opt .oletter{
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.85rem;
+    flex-shrink:0;
+  }
+  .opt.correct{
+    background:rgba(34,197,94,0.35);
+    border-color:var(--green);
+    box-shadow:0 0 14px rgba(34,197,94,0.6);
+  }
+  .opt.wrong{
+    background:rgba(239,68,68,0.35);
+    border-color:var(--red);
+    box-shadow:0 0 14px rgba(239,68,68,0.6);
+  }
+  .opt.locked{
+    cursor:default;
+  }
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .nav-row .btn{ flex:1; }
+
+  .bar-wrap{
+    width:100%;
+    height:8px;
+    background:rgba(255,255,255,0.15);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--pink), var(--blue));
+    transition:width 0.3s ease;
+  }
+
+  /* Results */
+  .results{
+    text-align:center;
+  }
+  .score-big{
+    font-size:3.2rem;
+    font-weight:800;
+    background:linear-gradient(90deg, var(--yellow), var(--pink));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin:10px 0;
+  }
+  .score-sub{
+    color:#d8d8ff;
+    margin-bottom:24px;
+    font-size:1.05rem;
+  }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>✨ Preposition Master ✨</h1>
+  <div class="subtitle">100 questions to sharpen your English prepositions</div>
+
+  <!-- HOME SCREEN -->
+  <div class="panel" id="home-screen">
+    <div class="row">
+      <div class="field">
+        <label>Number of Questions</label>
+        <select id="numQuestions">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+          <option value="50">50</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Play Between (From #)</label>
+        <input type="number" id="rangeFrom" min="1" max="100" value="1">
+      </div>
+      <div class="field">
+        <label>Play Between (To #)</label>
+        <input type="number" id="rangeTo" min="1" max="100" value="100">
+      </div>
+    </div>
+    <div class="hint">Example: set From = 50, To = 70, and pick 5 questions → 5 random questions will be chosen only from questions #50–70. If the requested count is larger than the range, all questions in that range are used.</div>
+    <div id="error-msg"></div>
+    <button class="btn btn-primary" id="startBtn" style="margin-top:16px;">🚀 Start Quiz</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="panel hidden" id="quiz-screen">
+    <div class="quiz-header">
+      <span class="progress-text" id="progressText">Question 1 / 10</span>
+      <span class="progress-text" id="scoreText">Score: 0</span>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="barFill" style="width:0%;"></div></div>
+
+    <div class="card-top">
+      <div class="qcircle" id="qCircle">1</div>
+      <div class="qtext" id="qText">Question text</div>
+    </div>
+
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" id="prevBtn">⬅ Previous</button>
+      <button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+      <button class="btn btn-secondary" id="nextBtn">Next ➡</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="panel hidden" id="results-screen">
+    <div class="results">
+      <div style="font-size:2.4rem;">🎉</div>
+      <div class="score-big" id="scorePercent">0%</div>
+      <div class="score-sub" id="scoreDetail">You got 0 out of 0 correct</div>
+      <button class="btn btn-primary" id="playAgainBtn">🔁 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- FULL QUESTION BANK (100 questions) ----------
+const questionTexts = [
+["Which preposition is used with a specific year, such as \"I was born ____ 1992\"?",["in","on","at","from"]],
+["To talk about a specific day of the week, we say, \"We have a meeting ____ Monday.\"",["at","in","by","on"]],
+["Which preposition is used for precise clock times, like \"The train leaves ____ 8 a.m.\"?",["in","on","at","for"]],
+["For long periods like months, which preposition is correct: \"My birthday is ____ January\"?",["at","in","on","since"]],
+["When referring to a flat surface, we say, \"The plates are ____ the table.\"",["in","at","by","on"]],
+["For a specific point or designated location, we say, \"He's waiting ____ the entrance.\"",["in","on","at","from"]],
+["When someone is inside an enclosed space, they are \"____ the kitchen.\"",["on","at","in","to"]],
+["According to British English usage, we usually say, \"I'll see you ____ the weekend.\"",["at","in","for","since"]],
+["Which preposition is used for periods of the day, such as \"____ the morning\"?",["at","in","on","by"]],
+["Despite other periods of the day using \"in,\" for the end of the day we use \"____ night.\"",["in","on","at","for"]],
+
+["\"I was born ____ Italy.\" Which fits this major geographical location?",["in","at","on","to"]],
+["\"I met him ____ the library.\" Which describes this specific meeting point?",["in","on","from","at"]],
+["What is the correct preposition for this fixed time phrase: \"I study ____ night\"?",["in","on","at","during"]],
+["\"There are fifty students ____ the class.\" Which shows they are inside?",["on","in","at","through"]],
+["\"She was born ____ October 4th.\" Which is used for specific dates?",["at","in","by","on"]],
+["\"I live ____ Montreal.\" Which preposition is used for cities?",["at","on","in","to"]],
+["\"The class starts ____ 1 p.m.\" Which is for exact time?",["in","on","at","since"]],
+["\"The bird flew ____ the field\" implies moving from one side to the other.",["across","through","along","toward"]],
+["\"Lucy is arriving ____ February the 13th.\" Which is correct for the date?",["at","on","in","for"]],
+["\"I'll see you ____ June.\" Which is correct for a month?",["at","on","in","by"]],
+
+["In the phrase \"____ the last two years,\" which preposition is used?",["in","on","at","into"]],
+["\"Go ____ school.\" Which preposition shows the destination?",["in","at","onto","to"]],
+["\"The cat is ____ the table\" (meaning it is underneath it).",["of","at","under","on"]],
+["\"I have lived here ____ two years\" (measuring a duration of time).",["since","for","by","in"]],
+["\"I have been living here ____ 2020\" (referring to a specific starting point).",["for","during","until","since"]],
+["A safe surrounded by the structure of a wall is said to be \"____ the wall.\"",["on","at","in","through"]],
+["\"Why are you looking ____ me?\" Which follows the verb \"look\" here?",["to","in","at","toward"]],
+["\"Walk ____ the room\" implies moving from the outside to the inside.",["into","onto","to","at"]],
+["\"I live ____ Nepal.\" Which preposition is correct for a country?",["at","in","on","to"]],
+["\"The book is ____ the desk.\" Which is for a flat surface?",["in","at","on","under"]],
+
+["\"The dog ran ____ the house\" (he was out, and after the action he was in).",["into","onto","across","through"]],
+["\"The cat leapt ____ the roof\" (movement to a flat surface).",["into","in","through","onto"]],
+["\"We walked ____ the street\" (moving from one side to the other).",["through","along","across","into"]],
+["\"They drove ____ the tunnel\" (moving within something with boundaries).",["along","through","across","towards"]],
+["\"The river flows ____ the forest\" (moving inside borders or edges).",["along","down","across","through"]],
+["\"We walked ____ the river\" (movement in a line following the length).",["over","above","along","between"]],
+["\"She jumped ____ bed\" (the movement verb takes you from \"out\" to \"in\").",["on","at","into","over"]],
+["\"She's heading ____ the airport.\" Which shows the destination?",["to","in","at","for"]],
+["\"There are trees ____ the road\" (following the line of the road).",["across","along","through","into"]],
+["\"The bird flew ____ the field\" (from one side to the other).",["over","past","across","among"]],
+
+["\"I am interested ____ comic books.\"",["in","on","at","of"]],
+["\"She is afraid ____ spiders.\"",["with","for","at","of"]],
+["\"She is good ____ coding.\"",["in","for","at","with"]],
+["\"Your opinion is different ____ mine.\"",["than","from","with","to"]],
+["\"He is proud ____ his achievements.\"",["in","with","for","of"]],
+["\"She is fond ____ painting.\"",["in","with","of","for"]],
+["\"Success depends ____ hard work.\"",["from","with","on","to"]],
+["\"She is married ____ a lawyer.\"",["to","with","for","by"]],
+["\"Can you wait ____ me to finish my lunch?\"",["at","for","to","on"]],
+["\"She listens ____ the radio a lot.\"",["at","in","to","with"]],
+
+["\"Agree ____\" is used for agreement with a person.",["with","to","for","in"]],
+["\"Agree ____\" is used for agreement to a plan, proposal, or idea.",["with","for","in","to"]],
+["Which preposition means \"nearby\" or \"at the side of\"?",["besides","beyond","beside","between"]],
+["Which word functions as a preposition meaning \"in addition to\"?",["beside","besides","behind","below"]],
+["\"We must abide ____ the rules.\"",["to","with","for","by"]],
+["\"I was absent ____ school today.\"",["in","at","from","to"]],
+["\"She was accustomed ____ drinking a lot of alcohol.\"",["with","at","to","in"]],
+["\"This book belongs ____ the library.\"",["to","in","from","at"]],
+["\"I benefited greatly ____ the course.\"",["with","from","to","for"]],
+["\"Beware ____ the dog!\"",["from","with","of","for"]],
+
+["\"He is well-versed ____ classical literature.\"",["in","on","with","at"]],
+["\"Many candidates are vying ____ the position.\"",["by","at","with","for"]],
+["\"The power is vested ____ the committee.\"",["with","by","in","to"]],
+["\"The soldiers were outnumbered ____ the enemy.\"",["from","by","with","of"]],
+["\"The event was cancelled ____ account of the storm.\"",["with","for","by","on"]],
+["\"The café is opposite ____ the bank.\"",["at","from","to","with"]],
+["\"The lamp is ____ the desk\" (vertically higher).",["atop","across","over","along"]],
+["\"The school is named ____ a famous poet.\"",["after","for","from","by"]],
+["\"He is nervous ____ the test.\"",["of","about","with","for"]],
+["\"Progress was hindered ____ bad weather.\"",["with","through","by","from"]],
+
+["\"I wear a wrist watch ____ my wrist.\"",["on","in","at","with"]],
+["\"The shop is ____ the street\" (at the other side).",["along","through","between","across"]],
+["\"The orange button is ____ these two white buttons.\"",["among","against","between","into"]],
+["\"She found her keys ____ a pile of clothes.\"",["between","among","within","under"]],
+["\"The submarine went ____ sea level.\"",["under","above","beneath","below"]],
+["\"She held an umbrella ____ her head\" (covering her).",["above","beyond","over","across"]],
+["\"My nose is ____ my mouth\" (higher but not touching).",["over","upon","above","around"]],
+["\"She prides herself ____ the committee.\"",["over","on","at","from"]],
+["\"The team is composed ____ experts.\"",["with","of","by","from"]],
+["\"We must abide ____ the rules.\"",["to","for","by","with"]],
+
+["\"I'm in the mood ____ pizza.\"",["for","of","on","with"]],
+["\"To be at odds ____ someone.\"",["for","to","against","with"]],
+["\"She is always ____ the go.\"",["at","in","on","by"]],
+["\"The project must be finished ____ Friday\" (deadline).",["until","by","on","at"]],
+["\"She promised to be home ____ 9 pm\" (at the latest).",["at","until","since","by"]],
+["\"I'm looking forward ____ seeing you.\"",["for","at","to","toward"]],
+["\"He left ____ saying goodbye.\"",["by","for","without","after"]],
+["\"His approach was different ____ ours.\"",["from","beyond","with","of"]],
+["\"The illness was confined ____ one area.\"",["in","to","at","within"]],
+["\"The players were jostling ____ the ball.\"",["on","with","for","in"]],
+
+["\"The fabric is different ____ the one you mentioned.\"",["from","since","on","to"]],
+["\"The budget was allotted ____ various departments.\"",["with","for","by","to"]],
+["\"Raw materials were converted ____ finished products.\"",["to","for","into","with"]],
+["\"The company decided to dispense ____ outdated technology.\"",["of","with","by","from"]],
+["\"Can you wait ____ me to finish?\"",["to","on","by","for"]],
+["\"The film is based ____ the novel.\"",["at","from","on","by"]],
+["\"I don't approve ____ hunting animals.\"",["with","on","of","by"]],
+["\"He apologized ____ being late.\"",["for","about","with","of"]],
+["\"She saved someone ____ drowning.\"",["of","from","with","by"]],
+["\"The city is notable ____ its architecture.\"",["of","about","for","with"]]
+];
+
+const correctPattern = [0,3,2,1,3,2,2,0,1,2]; // a,d,c,b,d,c,c,a,b,c -> index within each block of 10
+
+const questionBank = questionTexts.map((item, idx) => ({
+  no: idx + 1,
+  text: item[0],
+  options: item[1],
+  correctIndex: correctPattern[idx % 10]
+}));
+
+// ---------- STATE ----------
+let quizQuestions = [];
+let currentIndex = 0;
+let userAnswers = []; // index chosen, or null
+let score = 0;
+let advanceTimer = null;
+
+// ---------- DOM ----------
+const homeScreen = document.getElementById('home-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultsScreen = document.getElementById('results-screen');
+
+const numQuestionsSel = document.getElementById('numQuestions');
+const rangeFromInput = document.getElementById('rangeFrom');
+const rangeToInput = document.getElementById('rangeTo');
+const errorMsg = document.getElementById('error-msg');
+const startBtn = document.getElementById('startBtn');
+
+const progressText = document.getElementById('progressText');
+const scoreText = document.getElementById('scoreText');
+const barFill = document.getElementById('barFill');
+const qCircle = document.getElementById('qCircle');
+const qText = document.getElementById('qText');
+const optionsWrap = document.getElementById('optionsWrap');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+const scorePercent = document.getElementById('scorePercent');
+const scoreDetail = document.getElementById('scoreDetail');
+const playAgainBtn = document.getElementById('playAgainBtn');
+
+// ---------- HELPERS ----------
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz(){
+  errorMsg.textContent = '';
+  let from = parseInt(rangeFromInput.value, 10);
+  let to = parseInt(rangeToInput.value, 10);
+
+  if(isNaN(from) || isNaN(to) || from < 1 || to > 100 || from > to){
+    errorMsg.textContent = 'Please enter a valid range between 1 and 100 (From ≤ To).';
+    return false;
+  }
+
+  const rangePool = questionBank.filter(q => q.no >= from && q.no <= to);
+  if(rangePool.length === 0){
+    errorMsg.textContent = 'No questions found in that range.';
+    return false;
+  }
+
+  const wanted = numQuestionsSel.value;
+  let count;
+  if(wanted === 'all'){
+    count = rangePool.length;
+  } else {
+    count = Math.min(parseInt(wanted, 10), rangePool.length);
+  }
+
+  quizQuestions = shuffle(rangePool).slice(0, count);
+  userAnswers = new Array(quizQuestions.length).fill(null);
+  currentIndex = 0;
+  score = 0;
+  return true;
+}
+
+function showScreen(screen){
+  [homeScreen, quizScreen, resultsScreen].forEach(s => s.classList.add('hidden'));
+  screen.classList.remove('hidden');
+}
+
+function renderQuestion(){
+  clearTimeout(advanceTimer);
+  const q = quizQuestions[currentIndex];
+  progressText.textContent = `Question ${currentIndex + 1} / ${quizQuestions.length}`;
+  scoreText.textContent = `Score: ${score}`;
+  barFill.style.width = `${(currentIndex / quizQuestions.length) * 100}%`;
+  qCircle.textContent = currentIndex + 1;
+  qText.textContent = q.text;
+
+  optionsWrap.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  const chosen = userAnswers[currentIndex];
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<span class="oletter">${letters[i]}</span><span>${opt}</span>`;
+
+    if(chosen !== null){
+      div.classList.add('locked');
+      if(i === q.correctIndex) div.classList.add('correct');
+      else if(i === chosen) div.classList.add('wrong');
+    }
+
+    div.addEventListener('click', () => selectOption(i));
+    optionsWrap.appendChild(div);
+  });
+
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.disabled = chosen === null;
+}
+
+function selectOption(i){
+  if(userAnswers[currentIndex] !== null) return; // already answered
+  const q = quizQuestions[currentIndex];
+  userAnswers[currentIndex] = i;
+  if(i === q.correctIndex) score++;
+  renderQuestion();
+
+  advanceTimer = setTimeout(() => {
+    if(currentIndex < quizQuestions.length - 1){
+      currentIndex++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 1500);
+}
+
+function finishQuiz(){
+  const pct = Math.round((score / quizQuestions.length) * 100);
+  scorePercent.textContent = `${pct}%`;
+  scoreDetail.textContent = `You got ${score} out of ${quizQuestions.length} correct`;
+  showScreen(resultsScreen);
+}
+
+// ---------- EVENTS ----------
+startBtn.addEventListener('click', () => {
+  if(buildQuiz()){
+    showScreen(quizScreen);
+    renderQuestion();
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  clearTimeout(advanceTimer);
+  if(currentIndex > 0){
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  clearTimeout(advanceTimer);
+  if(userAnswers[currentIndex] === null) return;
+  if(currentIndex < quizQuestions.length - 1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  clearTimeout(advanceTimer);
+  showScreen(homeScreen);
+});
+
+playAgainBtn.addEventListener('click', () => {
+  showScreen(homeScreen);
+});
+</script>
+</body>
+</html>
